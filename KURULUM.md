@@ -12,3 +12,8 @@
 
 Notlar: Yeni talep için otomatik bildirim yok; paneli düzenli kontrol edin. Menü adları Cloudflare'de değişebilir.
 Sınır: aynı IP'den günde 3, toplam 200 talep. 180 gün işlem görmeyen talepler, yeni bir talep açıldığında silinir.
+
+## Owner/Admin ve Güncellemeler
+1. D1 Console: `CREATE TABLE updates(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, title_en TEXT, body_en TEXT, created INTEGER);`
+2. Worker kodunu `server/worker.js` ile yeniden yapıştırıp Deploy edin.
+3. Secret `OWNER_PASSWORD` ekleyin (yalnız siz). `ADMIN_PASSWORD` yönetici içindir; ikisi farklı olmalı.

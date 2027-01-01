@@ -23,7 +23,7 @@ window.ticketView=async lang=>{
    $('#st').className='badge '+(t.license||t.status!=='open'?'ok':'');
    $('#st').textContent=t.license?L('Key hazır','Key ready'):t.status==='open'?L('Cevap bekleniyor','Waiting for reply'):L('Cevaplandı','Answered');
    $('#key').innerHTML=t.license?`<div class="card"><h2>${L('Lisans anahtarınız','Your license key')}</h2><pre>${esc(t.license)}</pre></div>`:'';
-   $('#msgs').innerHTML=t.messages.map(m=>`<p class="msg ${m.admin?'':'me'}"><small>${m.admin?'Aim Plus':L('Siz','You')} · ${new Date(m.created).toLocaleString(lang)}</small>${esc(m.body)}</p>`).join('')};
+   $('#msgs').innerHTML=t.messages.map(m=>`<p class="msg ${m.admin?'':'me'}"><small>${m.admin===2?'Owner':m.admin?'Admin':L('Siz','You')} · ${new Date(m.created).toLocaleString(lang)}</small>${esc(m.body)}</p>`).join('')};
   paint();
   const refresh=async()=>{if(!box.isConnected)return clearInterval(window.tkTimer);if(document.hidden&&Date.now()%4)return;
    try{const n=await api('/ticket');if(document.hidden&&n.messages.length>t.messages.length)document.title='● '+L('Yeni cevap','New reply');t=n;paint()}catch(e){if(e===404){clearInterval(window.tkTimer);fail(e)}}};

@@ -14,6 +14,7 @@ export default{async fetch(req,env){
  const full=async t=>out({id:t.id,device:t.device,status:t.status,license:t.license,messages:(await q('SELECT admin,body,created FROM messages WHERE ticket=? ORDER BY id',t.id).all()).results});
  const remove=async id=>{await q('DELETE FROM messages WHERE ticket=?',id).run();await q('DELETE FROM tickets WHERE id=?',id).run();return out({ok:1})};
 
+ if(path==='/updates'&&m==='GET')return out((await q('SELECT * FROM updates ORDER BY id DESC LIMIT 10').all()).results);
  if(path==='/new'&&m==='POST'){
   const device=clean(body.device,200),message=clean(body.message,2000);
   if(!device||!message)return out({error:'empty'},400);
@@ -42,13 +43,25 @@ export default{async fetch(req,env){
   return full(t);
  }
  if(path.startsWith('/admin')){
-  if(!env.ADMIN_PASSWORD||await sha(key)!==await sha(env.ADMIN_PASSWORD))return out({error:'auth'},401);
+  const is=async p=>!!p&&await sha(key)===await sha(p);
+  const role=await is(env.OWNER_PASSWORD)?'owner':await is(env.ADMIN_PASSWORD)?'admin':null;
+  if(!role)return out({error:'auth'},401);
+  if(path==='/admin/me')return out({role});
+  if(path.startsWith('/admin/updates')){
+   if(role!=='owner')return out({error:'forbidden'},403);
+   const uid=Number(path.split('/')[3]);
+   if(m==='DELETE'&&uid){await q('DELETE FROM updates WHERE id=?',uid).run();return out({ok:1})}
+   const title=clean(body.title,120),text=clean(body.body,2000);
+   if(m!=='POST'||!title||!text)return out({error:'empty'},400);
+   await q('INSERT INTO updates(title,body,title_en,body_en,created) VALUES(?,?,?,?,?)',title,text,clean(body.title_en,120),clean(body.body_en,2000),now).run();
+   return out({ok:1});
+  }
   const id=Number(path.split('/')[2]);
   if(!id)return out((await q('SELECT id,device,status,updated FROM tickets ORDER BY status DESC,updated DESC LIMIT 100').all()).results);
   if(m==='DELETE')return remove(id);
   if(m==='POST'){
    const message=clean(body.message,2000),license=clean(body.license,500);
-   if(message)await add(id,1,message);
+   if(message)await add(id,role==='owner'?2:1,message);
    await q("UPDATE tickets SET status='answered',license=COALESCE(NULLIF(?,''),license),updated=? WHERE id=?",license,now,id).run();
    return out({ok:1});
   }

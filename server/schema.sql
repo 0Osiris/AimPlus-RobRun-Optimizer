@@ -1,2 +1,3 @@
 CREATE TABLE tickets(id INTEGER PRIMARY KEY AUTOINCREMENT, token TEXT UNIQUE, device TEXT, status TEXT DEFAULT 'open', license TEXT, ip TEXT, created INTEGER, updated INTEGER);
 CREATE TABLE messages(id INTEGER PRIMARY KEY AUTOINCREMENT, ticket INTEGER, admin INTEGER, body TEXT, created INTEGER);
+CREATE TABLE updates(id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT, body TEXT, title_en TEXT, body_en TEXT, created INTEGER);

@@ -19,6 +19,7 @@ function main(){
  return `<div id="home" class="hero"><div class="wrap"><div><h1>${t(T.hero)}</h1><p>${t(T.lead)}</p><a class="btn" href="${base}pages/ticket.html">${t(T.open)}</a> ${download()} <a class="btn alt" href="#about">${t(T.discover)}</a> <a class="btn alt" href="#features">${t(T.see)}</a></div></div></div>
  <div id="about" class="wrap intro"><p>${t(T.about)}</p></div>
  ${sec('features',T.nav[1],F.map(([k,n,d,items,note])=>`<article class="${k?'two':''}"><div><h3>${t(n)}</h3><p>${t(d)}</p>${list(items)}${note?`<p class="note">${t(note)}</p>`:''}</div>${k?shot(k,t(n)):''}</article>`).join(''))}
+ ${sec('updates',T.updates,`<div id="upd"><p>${t(T.noUpdates)}</p></div>`)}
  ${sec('screenshots',T.gallery,`<p>${t(T.zoom)}</p><div class="grid">${F.filter(f=>f[0]).map(f=>`<figure>${shot(f[0],t(f[1]))}<figcaption>${t(f[1])}</figcaption></figure>`).join('')}</div>`,'gray')}
  ${sec('themes',T.custom,`<p>${t(T.customText)}</p>`)}
  ${sec('privacy',T.privTitle,`<p>${t(T.priv)}</p>${list(T.privList)}<p><a href="${base}pages/privacy.html">${t(T.privacy)}</a></p>`,'dark')}
@@ -27,6 +28,14 @@ function main(){
  ${sec('faq',T.faqTitle,T.faq.map(([q,a])=>`<details><summary>${t(q)}</summary><p>${t(a)}</p></details>`).join(''),'gray')}
  ${sec('support',T.support,`<p>${t(T.supportText)}</p>${discord(T.join)}`)}`;
 }
+let news;
+async function showUpdates(){
+ if(!API_URL)return;
+ try{news??=await(await fetch(API_URL+'/updates')).json()}catch{return}
+ const box=document.getElementById('upd');if(!box||!Array.isArray(news)||!news.length)return;
+ const esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+ box.innerHTML=news.map(u=>`<div class="card"><h3>${esc(l==='en'&&u.title_en||u.title)}</h3><small>${new Date(u.created).toLocaleDateString(l)}</small><p class="pre">${esc(l==='en'&&u.body_en||u.body)}</p></div>`).join('');
+}
 function render(){
  document.documentElement.lang=l;
  document.title=page==='home'?t(T.titles.home):t(page==='ticket'?T.request:T[page])+' | Aim Plus';
@@ -34,13 +43,14 @@ function render(){
  const link=i=>`<a href="${home}#${ids[i]}">${t(T.nav[i])}</a>`;
  document.querySelectorAll('.app').forEach(e=>e.remove());
  document.body.insertAdjacentHTML('afterbegin',`<div class="app">
- <header><div class="wrap bar">${brand}<nav id="nav">${ids.map((_,i)=>link(i)).join('')}<a class="cta" href="${base}pages/ticket.html">${t(T.open)}</a></nav>
+ <header><div class="wrap bar">${brand}<nav id="nav">${ids.map((_,i)=>link(i)).join('')}<a href="${home}#updates">${t(T.updates)}</a><a class="cta" href="${base}pages/ticket.html">${t(T.open)}</a></nav>
  <div class="lang">${['tr','en'].map(x=>`<button data-lang="${x}" aria-pressed="${x===l}">${x.toUpperCase()}</button>`).join('|')}</div>
  <button class="burger" aria-controls="nav" aria-expanded="false" aria-label="${t(T.menu)}">☰</button></div></header>
  <main>${main()}</main>
  <footer><div class="wrap cols"><div>${brand}<p>${t(T.footer)}</p></div><div class="links">${link(0)}${link(1)}${link(3)}<a href="${base}pages/privacy.html">${t(T.privacy)}</a><a href="${base}pages/terms.html">${t(T.terms)}</a><a href="${base}pages/ticket.html">${t(T.request)}</a>${discord(T.join,'plain')}</div><div><strong>${t(T.founder)}</strong><p>${FOUNDER}</p></div></div><p class="wrap">Copyright © 2027 Aim Plus. ${t(T.rights)}</p></footer>
  <p class="toast" role="status"></p><dialog><button data-close>${t(T.close)}</button><img alt="Aim Plus"></dialog></div>`);
  if(page==='ticket')ticketView(l);
+ if(page==='home')showUpdates();
 }
 document.addEventListener('click',e=>{
  const q=s=>e.target.closest(s), $=s=>document.querySelector(s);
