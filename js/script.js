@@ -16,7 +16,7 @@ function main(){
  if(page==='ticket')return '<div class="wrap doc" id="tk"></div>';
  if(page!=='home')return `<div class="wrap doc"><h1>${t(page==='privacy'?T.privacyH:T[page])}</h1>${T[page+'Doc'].map(([h,p])=>`<h2>${t(h)}</h2><p>${t(p)}</p>`).join('')}</div>`;
  const F=T.features;
- return `<div id="home" class="hero"><div class="wrap two"><div><h1>${t(T.hero)}</h1><p>${t(T.lead)}</p><a class="btn" href="${base}pages/ticket.html">${t(T.open)}</a> ${download()} <a class="btn alt" href="#about">${t(T.discover)}</a> <a class="btn alt" href="#features">${t(T.see)}</a></div>${shot('boost','FPS Boost')}</div></div>
+ return `<div id="home" class="hero"><div class="wrap"><div><h1>${t(T.hero)}</h1><p>${t(T.lead)}</p><a class="btn" href="${base}pages/ticket.html">${t(T.open)}</a> ${download()} <a class="btn alt" href="#about">${t(T.discover)}</a> <a class="btn alt" href="#features">${t(T.see)}</a></div></div></div>
  <div id="about" class="wrap intro"><p>${t(T.about)}</p></div>
  ${sec('features',T.nav[1],F.map(([k,n,d,items,note])=>`<article class="${k?'two':''}"><div><h3>${t(n)}</h3><p>${t(d)}</p>${list(items)}${note?`<p class="note">${t(note)}</p>`:''}</div>${k?shot(k,t(n)):''}</article>`).join(''))}
  ${sec('screenshots',T.gallery,`<p>${t(T.zoom)}</p><div class="grid">${F.filter(f=>f[0]).map(f=>`<figure>${shot(f[0],t(f[1]))}<figcaption>${t(f[1])}</figcaption></figure>`).join('')}</div>`,'gray')}

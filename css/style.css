@@ -34,3 +34,4 @@ header nav a.cta{background:var(--accent);color:var(--dark);font-weight:700;padd
 @media(max-width:560px){.grid{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 label{display:block;margin:10px 0}input,textarea{display:block;width:100%;padding:8px;font:inherit;border:1px solid #9aa8b4;border-radius:3px}pre,.msg{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--gray);padding:12px}
+.hero p{max-width:640px}
