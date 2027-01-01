@@ -7,20 +7,24 @@
 <script src="../js/config.js"></script><script>
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`),when=d=>new Date(d).toLocaleString('tr');
 let all=[],filter='',current=0,timer;
-const api=async(p,method='GET',d)=>{const r=await fetch(API_URL+p,{method,headers:{Authorization:'Bearer '+$('#pw').value},body:d&&JSON.stringify(d)});if(!r.ok){clearInterval(timer);alert(r.status===401?'Şifre yanlış':'Hata '+r.status);throw r.status}return r.json()};
+const api=async(p,method='GET',d,quiet)=>{const r=await fetch(API_URL+p,{method,headers:{Authorization:'Bearer '+$('#pw').value},body:d&&JSON.stringify(d)});if(!r.ok){if(r.status===401)clearInterval(timer);if(!quiet||r.status===401)alert(r.status===401?'Şifre yanlış':'Hata '+r.status);throw r.status}return r.json()};
 const badge=s=>`<span class="badge ${s==='open'?'':'ok'}">${s==='open'?'Bekliyor':'Cevaplandı'}</span>`;
 function draw(){const q=$('#find').value.toLowerCase(),n=all.filter(t=>t.status==='open').length;
 document.title=(n?`(${n}) `:'')+'Yönetim | Aim Plus';$('[data-f=open]').textContent=`Bekleyen (${n})`;$('[data-f=""]').textContent=`Tümü (${all.length})`;
 $('#list').innerHTML=all.filter(t=>(!filter||t.status===filter)&&('#'+t.id+' '+t.device).toLowerCase().includes(q)).map(t=>`<button class="row ${t.id==current?'on':''}" data-id="${t.id}"><span><strong>#${t.id}</strong> ${esc(t.device)}<br><small>${when(t.updated)}</small></span>${badge(t.status)}</button>`).join('')||'<p>Talep yok.</p>'}
-async function list(){all=await api('/admin');$('#panel').hidden=false;draw()}
+const thread=t=>{const h=t.messages.map(m=>`<p class="msg ${m.admin?'me':''}"><small>${m.admin?'Siz':'Müşteri'} · ${when(m.created)}</small>${esc(m.body)}</p>`).join('');if($('#msgs').dataset.h!==h){$('#msgs').dataset.h=h;$('#msgs').innerHTML=h}$('#st').innerHTML=badge(t.status)};
+async function refresh(){try{await list(true);const id=current;if(id){const t=await api('/admin/'+id,'GET',null,true);if(id===current)thread(t)}}catch(e){if(e===404){current=0;$('#one').innerHTML='<p>Bu talep silindi.</p>'}}}
+async function list(quiet){all=await api('/admin','GET',null,quiet);$('#panel').hidden=false;draw()}
 async function open1(id){const t=await api('/admin/'+id);current=id;draw();
-$('#one').innerHTML=`<div class="card"><h2>#${t.id} ${badge(t.status)}</h2><p>Cihaz kodu</p><pre>${esc(t.device)}</pre><button class="plain" id="copy">Cihaz kodunu kopyala</button>${t.messages.map(m=>`<p class="msg ${m.admin?'me':''}"><small>${m.admin?'Siz':'Müşteri'} · ${when(m.created)}</small>${esc(m.body)}</p>`).join('')}<form id="rep"><label>Lisans anahtarı<input id="lic" value="${esc(t.license||'')}"></label><label>Cevap<textarea id="txt" rows="4" maxlength="2000"></textarea></label><button type="button" class="plain" id="dc">Discord’a yönlendiren hazır cevap</button><br><button class="btn">Gönder</button></form><button class="plain" id="del">Talebi sil</button></div>`;
+$('#one').innerHTML=`<div class="card"><h2>#${t.id} <span id="st"></span></h2><p>Cihaz kodu</p><pre>${esc(t.device)}</pre><button class="plain" id="copy">Cihaz kodunu kopyala</button><div id="msgs"></div><form id="rep"><label>Lisans anahtarı<input id="lic" value="${esc(t.license||'')}"></label><label>Cevap<textarea id="txt" rows="4" maxlength="2000"></textarea></label><button type="button" class="plain" id="dc">Discord’a yönlendiren hazır cevap</button><br><button class="btn">Gönder</button></form><button class="plain" id="del">Talebi sil</button></div>`;
+thread(t);
 $('#copy').onclick=e=>navigator.clipboard.writeText(t.device).then(()=>e.target.textContent='Kopyalandı');
 $('#dc').onclick=()=>$('#txt').value='Merhaba, daha kaliteli iletişim için Discord sunucumuza katılın: '+DISCORD_URL;
-$('#rep').onsubmit=async e=>{e.preventDefault();await api('/admin/'+id,'POST',{message:$('#txt').value,license:$('#lic').value});await list();open1(id)};
-$('#del').onclick=async()=>{if(confirm('Silinsin mi?')){await api('/admin/'+id,'DELETE');$('#one').innerHTML='';list()}};
+$('#rep').onsubmit=async e=>{e.preventDefault();await api('/admin/'+id,'POST',{message:$('#txt').value,license:$('#lic').value});$('#txt').value='';refresh()};
+$('#del').onclick=async()=>{if(confirm('Silinsin mi?')){await api('/admin/'+id,'DELETE');current=0;$('#one').innerHTML='';list()}};
 $('#one').scrollIntoView()}
-$('#login').onsubmit=async e=>{e.preventDefault();await list();clearInterval(timer);timer=setInterval(list,60000)};
+$('#login').onsubmit=async e=>{e.preventDefault();await list();clearInterval(timer);timer=setInterval(()=>document.hidden||refresh(),8000)};
+document.onvisibilitychange=()=>{if(!document.hidden&&!$('#panel').hidden)refresh()};
 $('#find').oninput=draw;
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()});
 $('#list').onclick=e=>{const b=e.target.closest('[data-id]');if(b)open1(b.dataset.id)};
