@@ -1,0 +1,15 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Yönetim | Aim Plus</title><link rel="stylesheet" href="../css/style.css"></head>
+<body><div class="wrap doc"><h1>Lisans talepleri</h1>
+<form id="login"><label>Yönetici şifresi<input type="password" id="pw" required></label><button class="btn">Giriş / Yenile</button></form>
+<div id="list"></div><div id="one"></div></div>
+<script src="../js/config.js"></script><script>
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"]/g,c=>`&#${c.charCodeAt(0)};`);
+const api=async(p,method='GET',d)=>{const r=await fetch(API_URL+p,{method,headers:{Authorization:'Bearer '+$('#pw').value},body:d&&JSON.stringify(d)});if(!r.ok){alert(r.status===401?'Şifre yanlış':'Hata '+r.status);throw r.status}return r.json()};
+async function list(){$('#list').innerHTML=(await api('/admin')).map(t=>`<p><button class="plain" data-id="${t.id}">#${t.id} ${t.status==='open'?'(cevap bekliyor)':'(cevaplandı)'} ${esc(t.device)}</button></p>`).join('')||'<p>Talep yok.</p>'}
+async function open1(id){const t=await api('/admin/'+id);
+$('#one').innerHTML=`<h2>#${t.id}</h2><p>Cihaz kodu:</p><pre>${esc(t.device)}</pre>${t.messages.map(m=>`<p class="msg"><strong>${m.admin?'Siz':'Müşteri'}</strong>\n${esc(m.body)}</p>`).join('')}<form id="rep"><label>Lisans anahtarı<input id="lic" value="${esc(t.license||'')}"></label><label>Cevap<textarea id="txt" rows="4"></textarea></label><button class="btn">Gönder</button></form><button class="plain" id="del">Talebi sil</button>`;
+$('#rep').onsubmit=async e=>{e.preventDefault();await api('/admin/'+id,'POST',{message:$('#txt').value,license:$('#lic').value});await list();open1(id)};
+$('#del').onclick=async()=>{if(confirm('Silinsin mi?')){await api('/admin/'+id,'DELETE');$('#one').innerHTML='';list()}}}
+$('#login').onsubmit=e=>{e.preventDefault();list()};
+$('#list').onclick=e=>e.target.dataset.id&&open1(e.target.dataset.id);
+</script></body></html>
