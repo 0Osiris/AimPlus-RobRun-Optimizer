@@ -1,5 +1,6 @@
 // Her metin: [Türkçe, English]
 const T = {
+open:["Lisans Talebi Aç","Request a License"],
 request:["Lisans Talebi","License Request"],
 download:["Aim Plus'ı İndir","Download Aim Plus"], soon:["İndirme dosyası yakında eklenecek.","The download will be available soon."], rights:["Tüm hakları saklıdır.","All rights reserved."], privacyH:["Gizlilik Politikası ve Kullanım Koşulları","Privacy Policy and Terms of Use"],
 nav:[["Ana Sayfa","Home"],["Özellikler","Features"],["Ekran Görüntüleri","Screenshots"],["Lisans","License"],["SSS","FAQ"],["Destek","Support"]],
