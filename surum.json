@@ -1,0 +1,8 @@
+{
+  "surum": "1.1.0",
+  "notlar": "Ekran/DPI uyumu düzeltildi, lisans süresi gösterimi düzeltildi, süre dolunca kilitleme eklendi, web sitesi bağlantıları eklendi, kurucu kartı küçültüldü.",
+  "vbs_url": "https://0osiris.github.io/AimPlus/downloads/AimPlus.vbs",
+  "vbs_sha256": "52ACA6973265729A6DC90611DD3B9BB344E9AC2D9AB60C7D84B9C6678739163E",
+  "exe_url": "https://0osiris.github.io/AimPlus/downloads/AimPlus.exe",
+  "exe_sha256": ""
+}
