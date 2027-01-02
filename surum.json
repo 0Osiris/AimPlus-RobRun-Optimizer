@@ -1,6 +1,6 @@
 {
-  "surum": "1.3.0",
-  "notlar": "Lisans girişi düzeltildi, giriş ekranı yenilendi.",
+  "surum": "1.4.0",
+  "notlar": "Lisans sistemi güncellendi.",
   "exe_url": "https://0osiris.github.io/AimPlus/downloads/AimPlus.exe",
   "exe_sha256": ""
 }
