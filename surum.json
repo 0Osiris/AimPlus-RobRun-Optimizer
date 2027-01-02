@@ -1,6 +1,6 @@
 {
-  "surum": "1.4.0",
-  "notlar": "Lisans sistemi güncellendi.",
+  "surum": "1.8.0",
+  "notlar": "Yuvarlak köşelerdeki siyahlıklar giderildi.",
   "exe_url": "https://0osiris.github.io/AimPlus/downloads/AimPlus.exe",
   "exe_sha256": ""
 }
